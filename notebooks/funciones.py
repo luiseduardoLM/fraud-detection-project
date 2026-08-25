@@ -10,6 +10,7 @@ from sklearn.feature_selection import VarianceThreshold
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import roc_auc_score, accuracy_score, confusion_matrix
 
+
 # Variables Categoricas
 
 def freq(df, var):
@@ -44,14 +45,11 @@ def discretizar(df_aux, v, k):
     
     kb = KBinsDiscretizer(n_bins=k, encode='ordinal', strategy='quantile', subsample=None)
     df_aux = df_aux.copy()
-
     # Asegurar que no haya valores NaN antes de discretizar
     df_aux[v] = pd.to_numeric(df_aux[v], errors='coerce')
     df_aux = df_aux.dropna(subset=[v])
-
     # Ajustar el discretizador
     kb.fit(df_aux[[v]])
-
     # Obtener los intervalos como strings usando pd.cut()
     bins = kb.bin_edges_[0]  # Extraer los límites de los bins
     df_aux[f'd_{v}_{k}'] = pd.cut(df_aux[v], bins=bins, include_lowest=True).astype(str)
@@ -61,7 +59,6 @@ def discretizar(df_aux, v, k):
 # IV
 
 def calculo_iv(df , v, tgt, um):
-    #v = 'n_week_day_2'
     aux = df.pivot_table( index = v , columns=tgt, values=um[0], aggfunc='count', fill_value=0 )
     aux[ list(range(2)) ] = aux/aux.apply(np.sum)
     aux['w'] = np.log( aux[0] / aux[1] )      ### AQUÍ ESTÁ LA FORMULA DEL WOE #####
@@ -72,21 +69,17 @@ def calculo_iv(df , v, tgt, um):
 # WOE
 
 def clasificacion_woe(df , v, tgt, um):
-    #v = 'n_week_day_2'
     aux = df.pivot_table( index = v , 
                           columns=tgt, 
                          values=um[0], 
                          aggfunc='count', 
                          fill_value=0 )
-    
     aux[ list(range(2)) ] = aux/aux.apply(np.sum)
-    
+
     aux['w'] = np.log( aux[0] / aux[1] ) ### AQUÍ ESTÁ LA FORMULA DEL WOE #####
-
     aux.drop(range(2),axis=1,inplace=True)
-    
-    aux = aux.to_dict()['w']
 
+    aux = aux.to_dict()['w']
     return v, aux
 
 
@@ -118,9 +111,6 @@ def graficar_histogramas(df, columnas, bins=30):
 
 def metricas(model,Xv,yv):
     print(" Métricas para modelo de clasificación: \n")
-
     print(" Valor ROC : %.3f"   %roc_auc_score( y_score=model.predict_proba(Xv)[:,1] , y_true=yv  )   )
-
     print(" Valor ACC : %.3f\n" %accuracy_score( y_pred=model.predict(Xv) , y_true=yv) )
-
     print(" Matriz de confusión: ", "\n", confusion_matrix(y_pred=model.predict(Xv) , y_true=yv ) )
